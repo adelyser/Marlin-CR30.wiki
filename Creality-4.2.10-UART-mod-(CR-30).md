@@ -11,7 +11,7 @@ Steps:
 3. Connect the other ends of the wires to pins on the board according to the pictures. I used the 2 center pins of P3 and the IN and OUT pins of P1 (labled on the bottom of the board).
 
 ## Firmware modification
-### Grab the latest firmware from [kageurufu's CR-30 firmware](https://github.com/kageurufu/Marlin-CR30/releases)
+### Grab the latest firmware from [CR-30 Users firmware](https://github.com/CR30-Users/Marlin-CR30/releases)
 **In `Configuration.h`:**
 * Change TMC2208_STANDALONE to TMC2208 for the X, Y, Z and E0 steppers:
 ```
