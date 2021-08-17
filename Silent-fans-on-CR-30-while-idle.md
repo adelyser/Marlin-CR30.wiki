@@ -4,7 +4,7 @@ When we aren't printing with our printers, we typically would rather our printer
 * The controller fan (mainboard) will automatically come on when you move a stepper motor, and will shutoff 5 minutes after the motors have stopped moving.
 
 First, you need to flash the latest firmware found here:
-https://github.com/kageurufu/Marlin-CR30/releases
+https://github.com/CR30-Users/Marlin-CR30/releases
 
 This firmware works with the fans in both the factory location and also with the new controlled locations, so don't worry if you haven't moved the connectors!
 
