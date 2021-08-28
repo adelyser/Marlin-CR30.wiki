@@ -7,7 +7,7 @@ You will need:
 4. A few ring terminal crip connectors.
 5. 2-3' of 18AWG or 20AWG wire.
 6. The printed mount for the neopixel strip.
-7. The ability to solder to the neopixels (OR buy a neopixel strip with the connector already attached).
+7. EITHER the ability to solder to the neopixels OR buy a neopixel strip with the connector already attached.
 
 ## Hardware modification
 ![](https://github.com/adelyser/pics/blob/master/CR-30/Creality-4.2.10-diagram.jpg)
