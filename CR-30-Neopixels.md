@@ -6,7 +6,7 @@ You will need:
 3. A JST-XHP 3-pin connector and one male pin.
 4. A few ring terminal crip connectors.
 5. 2-3' of 18AWG or 20AWG wire.
-6. The printed mount for the neopixel strip.
+6. The printed mount for the neopixel strip [CR-30 Neopixel mount](https://www.thingiverse.com/thing:4943797)
 7. EITHER the ability to solder to the neopixels OR buy a neopixel strip with the connector already attached.
 
 ## Summary of how this mod works
