@@ -9,57 +9,92 @@ You will need:
 6. The printed mount for the neopixel strip.
 7. EITHER the ability to solder to the neopixels OR buy a neopixel strip with the connector already attached.
 
+## Summary of how this mod works
+* The pin needed (PA7) to control RGB neopixel strips is already in use by the Y optical endstop. This pin needs to be moved to the unused pin (PA15) in the unused AUX connector.
+* The connector cannot just be moved from `Optical` to `Aux`, as **`Optical` is 5V and `Aux` is 3.3V**.
+* Add a new 3-pin connector for Aux, with just the 1 pin removed from the Optical plug inserted into this connector.
+* Wire up the signal pin for the Neopixel strip to the pin in the Optical connector we removed.
+* Wire up the buck converter to power the neopixels separately from the mainboard.
+* Adjust the firmware to enable neopixel control and move the pin for the optical endstop.
+
 ## Hardware modification
-![](https://github.com/adelyser/pics/blob/master/CR-30/Creality-4.2.10-diagram.jpg)
+![](https://github.com/adelyser/pics/blob/master/CR-30/Creality%204.2.10%20pins.jpg)
 Steps:
-1. Remove 4 resistors: R17, R18, R19, R20
-2. Solder a wire to the pad from the above resistors, closest pad to the driver.
-3. Connect the other ends of the wires to pins on the board according to the pictures. I used the 2 center pins of P3 and the IN and OUT pins of P1 (labled on the bottom of the board).
+1. Unplug the `Optical` plug from the mainboard and remove the pin closest to the edge of the board.
+2. Insert the pin removed in step 1 into the new connector, in the same pin location (closest to the edge of the board).
+3. Crimp a new pin on the end of a new wire (24 AWG is fine) and insert it into the `Optical` plug.
+4. Plug the `Optical` plug back into it's original location.
+5. Plug the NEW plug into the `Aux` location.
+6. Wire up the buck converter using ring terminals to the powersupply.
+7. Route the 3 new wires out of the electronics compartment and close it up.
 
 ## Firmware modification
 ### Grab the latest firmware from [CR-30 Users firmware](https://github.com/CR30-Users/Marlin-CR30/releases)
 **In `Configuration.h`:**
-* Change TMC2208_STANDALONE to TMC2208 for the X, Y, Z and E0 steppers:
+* Uncomment `NEOPIXEL_LED` and change the `NEOPIXEL_PIXELS` to match the number of LEDS on your strip.
+* You may also need to change the NEOPIXEL_TYPE depending on the neopixel strip you have.
 ```
-#define X_DRIVER_TYPE  TMC2208
-#define Y_DRIVER_TYPE  TMC2208
-#define Z_DRIVER_TYPE  TMC2208
-#define E0_DRIVER_TYPE TMC2208
-```
+// Support for Adafruit NeoPixel LED driver
+#define NEOPIXEL_LED
+#if ENABLED(NEOPIXEL_LED)
+  #define NEOPIXEL_TYPE   NEO_GRB // NEO_GRBW / NEO_GRB - four/three channel driver type (defined in Adafruit_NeoPixel.h)
+  #define NEOPIXEL_PIN     PA7    // LED driving pin
+  //#define NEOPIXEL2_TYPE NEOPIXEL_TYPE
+  //#define NEOPIXEL2_PIN    5
+  #define NEOPIXEL_PIXELS 45       // Number of LEDs in the strip. (Longest strip when NEOPIXEL2_SEPARATE is disabled.)
+  #define NEOPIXEL_IS_SEQUENTIAL   // Sequential display for temperature change - LED by LED. Disable to change all LEDs at once.
+  #define NEOPIXEL_BRIGHTNESS 225  // Initial brightness (0-255)
+  #define NEOPIXEL_STARTUP_TEST  // Cycle through colors at startup
 
-**In `Configuration_adv.h`:**
-* Uncomment `//#define LIN_ADVANCE`:
-```
-#define LIN_ADVANCE
-```
+  // Support for second Adafruit NeoPixel LED driver controlled with M150 S1 ...
+  //#define NEOPIXEL2_SEPARATE
+  #if ENABLED(NEOPIXEL2_SEPARATE)
+    #define NEOPIXEL2_PIXELS      15  // Number of LEDs in the second strip
+    #define NEOPIXEL2_BRIGHTNESS 127  // Initial brightness (0-255)
+    #define NEOPIXEL2_STARTUP_TEST    // Cycle through colors at startup
+  #else
+    //#define NEOPIXEL2_INSERIES      // Default behavior is NeoPixel 2 in parallel
+  #endif
 
-### NOTE: The following is already done in kageurufu's firmware linked above and is only for reference.
-**In `src/pins/stm32f1/pins_CREALITY_V4210.h`:**
-* Disable the BL_TOUCH pins:
-```
-//#define SERVO0_PIN                          PB0   // BLTouch OUT
-//#define Z_MIN_PROBE_PIN                     PB1   // BLTouch IN
-```
-* Add the pin definitions for the serial connections as follows:
-
-```
-#if HAS_TMC_UART
-  #define X_SERIAL_TX_PIN                   PB0
-  #define X_SERIAL_RX_PIN                   PB0
-
-  #define Y_SERIAL_TX_PIN                   PB1
-  #define Y_SERIAL_RX_PIN                   PB1
-
-  #define Z_SERIAL_TX_PIN                   PA13
-  #define Z_SERIAL_RX_PIN                   PA13
-
-  #define E0_SERIAL_TX_PIN                  PA14
-  #define E0_SERIAL_RX_PIN                  PA14
-
-  #define TMC_BAUD_RATE                    19200
+  // Use some of the NeoPixel LEDs for static (background) lighting
+  //#define NEOPIXEL_BKGD_INDEX_FIRST  0              // Index of the first background LED
+  //#define NEOPIXEL_BKGD_INDEX_LAST   5              // Index of the last background LED
+  //#define NEOPIXEL_BKGD_COLOR { 255, 255, 255, 0 }  // R, G, B, W
+  //#define NEOPIXEL_BKGD_ALWAYS_ON                   // Keep the backlight on when other NeoPixels are off
 #endif
 ```
+**In `Configuration_adv.h`:**
+* Uncomment `LED_CONTROL_MENU` and change the `LED_COLOR_PRESET` values per below:
+```
+  /**
+   * LED Control Menu
+   * Add LED Control to the LCD menu
+   */
+  #define LED_CONTROL_MENU
+  #if ENABLED(LED_CONTROL_MENU)
+    #define LED_COLOR_PRESETS                 // Enable the Preset Color menu option
+    //#define NEO2_COLOR_PRESETS              // Enable a second NeoPixel Preset Color menu option
+    #if ENABLED(LED_COLOR_PRESETS)
+      #define LED_USER_PRESET_RED        255  // User defined RED value
+      #define LED_USER_PRESET_GREEN      255  // User defined GREEN value
+      #define LED_USER_PRESET_BLUE       255  // User defined BLUE value
+      #define LED_USER_PRESET_WHITE      255  // User defined WHITE value
+      #define LED_USER_PRESET_BRIGHTNESS 255  // User defined intensity
+      #define LED_USER_PRESET_STARTUP       // Have the printer display the user preset color on startup
+    #endif
+    #if ENABLED(NEO2_COLOR_PRESETS)
+      #define NEO2_USER_PRESET_RED        255  // User defined RED value
+      #define NEO2_USER_PRESET_GREEN      128  // User defined GREEN value
+      #define NEO2_USER_PRESET_BLUE         0  // User defined BLUE value
+      #define NEO2_USER_PRESET_WHITE      255  // User defined WHITE value
+      #define NEO2_USER_PRESET_BRIGHTNESS 255  // User defined intensity
+      //#define NEO2_USER_PRESET_STARTUP       // Have the printer display the user preset color on startup for the second strip
+    #endif
+  #endif
+```
 
-## Printer setup
-* After flashing the printer with the compiled firmware, go to `Configuration -> Advanced Settings -> TMC Drivers -> Stepping Mode` and disable Stealthchop for the E driver.
-* Then go to `Configuration -> Advanced Settings' and select `Save Settings` so the TMC driver settings persist.
+**In `src/pins/stm32f1/pins_CREALITY_V4210.h`:**
+* Change the `Y_STOP_PIN`:
+```
+#define Y_STOP_PIN                          PA15
+```
