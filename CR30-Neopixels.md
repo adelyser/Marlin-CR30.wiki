@@ -28,7 +28,7 @@ Steps:
 6. Wire up the buck converter using ring terminals to the powersupply.
 7. Route the 3 new wires out of the electronics compartment and close it up.
 
-## Firmware modification
+## Marlin Firmware modification
 ### Grab the latest firmware from [CR-30 Users firmware](https://github.com/CR30-Users/Marlin-CR30/releases)
 **In `Configuration.h`:**
 * Uncomment `NEOPIXEL_LED` and change the `NEOPIXEL_PIXELS` to match the number of LEDS on your strip.
@@ -97,4 +97,19 @@ Steps:
 * Change the `Y_STOP_PIN`:
 ```
 #define Y_STOP_PIN                          PA15
+```
+
+
+## Klipper Configuration
+**In printer.cfg:***
+* Change the `stepper_y` endstop pin
+* Enable neopixel support
+```
+[stepper_y]
+endstop_pin: ^!PA15
+
+# Neopixel LED support
+[neopixel led_neopixel]
+pin: PA7
+chain_count: 45
 ```
